@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+enum Gender{
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+model MedicalShop{
+  id   String @id @default(uuid()) @db.Uuid
+  shopCode  String @unique
+  name String
+  ownerName String
+  email String?
+  address String
+  phone String
+  city String
+  state String
+  postalCode String?
+
+  openingTime  String
+  closingTime String
+
+  isActive Boolean @default(true)
+
+  doctors DoctorShop[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([city,state])
+}
+
+
+model Doctor {
+  id  String @id @default(uuid()) @db.Uuid
+
+  name String
+  email String? @unique
+  phone String @unique
+  specialization String
+  qualification String?
+  experience Int?
+
+  shops DoctorShop[]
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([specialization])
+
+}
+
+
+model DoctorShop {
+  id String @id @default(uuid()) @db.Uuid
+
+  doctorId String @db.Uuid
+  shopId   String @db.Uuid
+
+  consultationFee Decimal @db.Decimal(10, 2)
+  isActive Boolean @default(true)
+
+  appointments Appointment[]
+  doctor Doctor      @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  shop   MedicalShop @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([doctorId, shopId])
+  @@index([shopId, isActive])
+  @@index([doctorId, isActive])
+}
+
+
+model Appointment {
+  id               String   @id @default(uuid()) @db.Uuid
+  bookingCode      String   @unique
+
+  patientId        String   @db.Uuid
+  doctorShopId     String   @db.Uuid
+
+  age              Int?
+  appointmentAt    DateTime @db.Timestamptz(3)
+  reason           String?
+
+  consultationFee  Decimal  @db.Decimal(10, 2)
+
+  status AppointmentStatus @default(PENDING)
+
+  patient    Patient    @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctorShop DoctorShop @relation(fields: [doctorShopId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([patientId, createdAt])
+  @@index([doctorShopId, appointmentAt])
+  @@index([status, appointmentAt])
+}
+
+
+
+model Patient {
+  id   String @id @default(uuid()) @db.Uuid
+
+  name  String
+  phone String
+
+  appointments Appointment[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([phone])
+}

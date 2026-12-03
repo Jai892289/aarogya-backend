@@ -1,0 +1,22 @@
+tree src /F - view folder tree
+
+///////////////////////
+
+create folder 
+
+>> $dirs = @(
+>>     "src/config",
+>>     "src/lib",
+>>     "src/middlewares",
+>>     "src/modules/medical-shop",
+>>     "src/modules/doctor",
+>>     "src/modules/doctor-shop",
+>>     "src/modules/patient",
+>>     "src/modules/appointment",
+>>     "src/routes",
+>>     "src/utils"
+>> )
+>> 
+>> foreach ($dir in $dirs) {
+>>     New-Item -ItemType Directory -Force -Path $dir
+>> }
