@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 export const createMedicalShopSchema = z.object({
-  shopCode: z.string().min(1),
+  // shopCode: z.string().min(1),
   name: z.string().min(2),
   ownerName: z.string().min(2),
   email: z.email().optional(),
@@ -23,7 +23,10 @@ export const updateMedicalShopSchema = createMedicalShopSchema.partial();
 export type UpdateMedicalShopInput = z.infer<typeof updateMedicalShopSchema>;
 
 
+export const medicalShopIdSchema = z.uuid();
+
 
 //partial - to amke field optional in zos
 //objecct - for definign schema
 //infer- for type 
+//partial - for optional field 

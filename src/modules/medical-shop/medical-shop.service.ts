@@ -1,10 +1,15 @@
-import { createDeflate } from "node:zlib";
 import { prisma } from "../../lib/prisma.js"
 import { CreateMedicalShopInput, UpdateMedicalShopInput } from "./medical-shop.validation.js";
+import { shopCodeGenerate } from "../../utils/generate-shop-code.js";
+
 
 export function createMedicalShop(data: CreateMedicalShopInput) {
+    const shopCode = shopCodeGenerate()
     return prisma.medicalShop.create({
-        data
+        data:{
+        ...data,
+        shopCode
+        }
     })
 }
 

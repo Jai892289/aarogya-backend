@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { createMedicalShopSchema } from "./medical-shop.validation.js";
 import { createMedicalShop, deactivateShopbyId, getMedicalShop, getMedicalShopbyId, updateShopbyId } from "./medical-shop.service.js";
+import { medicalShopIdSchema } from "./medical-shop.validation.js";
 
 export async function createMedicalShopController(
   req: Request,
