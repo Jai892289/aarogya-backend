@@ -7,3 +7,7 @@ export const createDoctorShopSchema = z.object({
 })
 
 export type CreateDoctorShopInput = z.infer<typeof createDoctorShopSchema>
+
+
+export const updateDoctorShopSchema = createDoctorShopSchema.partial();
+export type UpdateDoctorShopInput = z.infer<typeof updateDoctorShopById>
