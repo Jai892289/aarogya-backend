@@ -10,4 +10,4 @@ export type CreateDoctorShopInput = z.infer<typeof createDoctorShopSchema>
 
 
 export const updateDoctorShopSchema = createDoctorShopSchema.partial();
-export type UpdateDoctorShopInput = z.infer<typeof updateDoctorShopById>
+export type UpdateDoctorShopInput = z.infer<typeof updateDoctorShopSchema>
