@@ -49,7 +49,10 @@ export async function getAllAppointmentsController(
   req: Request,
   res: Response
 ) {
-  const data = await getAllAppointments();
+   const page = Number(req.query.page) || 1;
+   const limit = Number(req.query.limit) || 10;
+   
+  const data = await getAllAppointments(page, limit);
 
   return res.status(200).json({
     success: true,

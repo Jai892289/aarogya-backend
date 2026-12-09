@@ -1,5 +1,7 @@
 import { includes } from "zod";
 import { prisma } from "../../lib/prisma.js";
+import { pagination } from "../../utils/pagination.js";
+
 import {
   CreateAppointmentType,
   UpdateAppointmentInput,
@@ -52,8 +54,49 @@ export async function createAppointment(
   });
 }
 
-export function getAllAppointments() {
-  return prisma.appointment.findMany();
+export async function getAllAppointments(page = 1, limit = 10, search?:string) {
+  const { skip, take } = pagination(page, limit);
+
+  const[data, total]= await Promise.all([
+    prisma.appointment.findMany({
+      skip,
+      take,
+      where:{
+        OR:[
+          {patient:{
+            name:{contains:search, mode:"insensitive"}
+          }},
+          {patient:{
+            phone:{contains:search}
+          }}
+        ]
+      },
+      orderBy:{
+        createdAt:"desc"
+      }
+    }),
+    prisma.appointment.count({
+       where:{
+        OR:[
+          {patient:{
+            name:{contains:search, mode:"insensitive"}
+          }},
+          {patient:{
+            phone:{contains:search}
+          }}
+        ]
+      },
+    })
+
+  ])
+
+  return {
+    data,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+  };
 }
 
 export function getAppointmentById(id: string) {
