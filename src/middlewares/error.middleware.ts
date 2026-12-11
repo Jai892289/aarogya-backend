@@ -1,6 +1,8 @@
 // import type { Request, Response, NextFunction } from "express";
 // import { AppError } from "../utils/app-error.js";
 
+// import { NextFunction } from "express";
+
 // export function errorMiddleware(
 //   error: Error,
 //   _req: Request,
@@ -23,18 +25,27 @@
 // }
 
 
+import type { Request, Response, NextFunction } from "express";
+import { handlePrismaError } from "../utils/prisma-error.js";
+
 export function errorMiddleware(
-  error: Error | { message: string; statusCode: number },
+  error: unknown,
   _req: Request,
   res: Response,
   _next: NextFunction
 ) {
-  console.error(error);
+  const handledError = handlePrismaError(error);
 
-  if ("statusCode" in error) {
-    return res.status(error.statusCode).json({
+  console.error(handledError);
+
+  if (
+    handledError instanceof Error &&
+    "statusCode" in handledError &&
+    typeof handledError.statusCode === "number"
+  ) {
+    return res.status(handledError.statusCode).json({
       success: false,
-      message: error.message,
+      message: handledError.message,
     });
   }
 
