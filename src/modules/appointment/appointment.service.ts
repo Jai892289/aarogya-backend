@@ -7,6 +7,7 @@ import {
   UpdateAppointmentInput,
 } from "./appointment.validation.js";
 import { AppointmentStatus } from "../../generated/prisma/enums.js";
+import { createError } from "../../utils/app-error.js";
 
 export async function createAppointment(
   data: CreateAppointmentType,
@@ -99,13 +100,25 @@ export async function getAllAppointments(page = 1, limit = 10, search?:string) {
   };
 }
 
-export function getAppointmentById(id: string) {
-  return prisma.appointment.findUnique({
-    where: {
-      id,
-    },
+
+export async function getAppointmentById(id: string) {
+  const appointment = await prisma.appointment.findUnique({
+    where: { id }
   });
+
+  if (!appointment) {
+    throw createError("Appointment not found", 404);
+  }
+
+  return appointment;
 }
+// export function getAppointmentById(id: string) {
+//   return prisma.appointment.findUnique({
+//     where: {
+//       id,
+//     },
+//   });
+// }
 
 export function getAppointmentsByPatientId(patientId: string) {
   return prisma.appointment.findMany({
